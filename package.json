@@ -53,7 +53,7 @@
         }
     },
     "devDependencies": {
-        "@babel/core": "7.29.20",
+        "@babel/core": "7.29.21",
         "@babel/preset-env": "7.29.20",
         "@babel/preset-typescript": "7.28.5",
         "@commitlint/cli": "17.8.1",
