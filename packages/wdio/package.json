@@ -32,7 +32,7 @@
         "@sa11y/common": "8.0.27",
         "@sa11y/format": "8.0.27",
         "@sa11y/preset-rules": "8.0.27",
-        "axe-core": "4.11.1"
+        "axe-core": "4.14.0"
     },
     "peerDependencies": {
         "webdriverio": ">=6.0.0"
@@ -45,6 +45,6 @@
         "access": "public"
     },
     "engines": {
-        "node": "^20 || ^22 || ^24"
+        "node": "^20 || ^22 || ^24 || ^26"
     }
 }

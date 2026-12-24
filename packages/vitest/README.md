@@ -155,13 +155,44 @@ setup({
 -   `cleanupAfterEach`: Clean up the DOM after checking
 -   `consolidateResults`: Deduplicate results
 -   `filesFilter`: Array of file path substrings to skip automatic checks for
--   `runDOMMutationObserver`: Enable DOM mutation observer mode
 -   `enableIncompleteResults`: Include incomplete results
+
+> **Note:** DOM mutation observer mode is not supported: the `runDOMMutationObserver` option and the `SA11Y_ENABLE_DOM_MUTATION_OBSERVER` environment variable are ignored. As `@sa11y/matcher` only saves the rendered DOM in that mode, `renderedDOMSaveOpts` has no effect currently.
+
+**DOM checked:** With the `SA11Y_AUTO` environment variable set, the automatic checks check the final DOM rendered by each test, even when it is cleaned up by an `afterEach` hook running before the automatic checks (e.g. `cleanup()` of [Testing Library](https://testing-library.com/) registered after `setup()`):
+
+-   The DOM is saved when the first node is removed from it in the `afterEach` hooks of a test, and checked instead of the cleaned up DOM
+-   Nodes removed during a test, e.g. when a component re-renders, don't save the DOM as it isn't final yet
+-   A DOM saved in a test is never checked in another test, e.g. when the automatic checks of the test are skipped
+-   A test removing what it rendered at its end, e.g. with `unmount()` or `cleanup()` of Testing Library, removes it during the test. The automatic checks then check the DOM left, e.g. an empty body. Check the rendered DOM with `toBeAccessible()` before removing it.
+-   Limitation: when a test is retried after failing in its `afterEach` hooks, e.g. with a11y issues, and a soft assertion (`expect.soft`) fails in the retry, nodes removed during the rest of the retry save the DOM. Such a test fails anyway, but can report a11y issues of a DOM that isn't final.
+-   Concurrent tests (e.g. `describe.concurrent`) aren't supported, as they render in the same DOM
 
 ## Results Processor
 
-A custom results processor is available for transforming accessibility errors in Vitest test results.  
-See the API: `vitestResultsProcessor`.
+`vitestResultsProcessor` transforms accessibility errors in Vitest test results, mirroring the Jest [group violation results processor](../jest/README.md#group-violation-results-processor). It is meant to be called by a Vitest reporter, e.g. when running [automatic checks](#automatic-checks), before the reporter writes the results:
+
+-   The message and stack of a11y errors are replaced with the a11y violations grouped by rule
+-   Other errors are dropped and failed tests without a11y errors are marked as passed, so that only a11y failures are reported
+-   Tests nested in suites (`describe` blocks) are processed as well
+-   Errors of suites and test files themselves, e.g. from hooks or failing to import a test file, are processed the same way. Suites and test files without a11y errors left in them or their tests are marked as passed.
+-   Test results are modified in place. Hence other reporters see the processed results only when registered after the reporter calling the processor.
+-   The exit code of the test run is not affected as Vitest sets it before calling the reporters at the end of the run
+
+```typescript
+import { experimental_getRunnerTask } from 'vitest/node';
+import type { Reporter, TestModule } from 'vitest/node';
+import { vitestResultsProcessor } from '@sa11y/vitest';
+
+export default class A11yReporter implements Reporter {
+    onTestRunEnd(testModules: ReadonlyArray<TestModule>): void {
+        if (process.env.SA11Y_AUTO) {
+            vitestResultsProcessor(testModules.map((testModule) => experimental_getRunnerTask(testModule)));
+        }
+        // Write the results e.g. as JUnit XML
+    }
+}
+```
 
 ## Related Packages
 
