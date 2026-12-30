@@ -9,6 +9,12 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Bug Fixes
+
+-   **vitest:** declare `toBeAccessible` on Vitest assertions for TypeScript users ([#935](https://github.com/salesforce/sa11y/issues/935))
+
 ## [4.0.0](https://github.com/salesforce/sa11y/compare/v3.1.0...v4.0.0) (2022-10-20)
 
 ### ⚠ BREAKING CHANGES
