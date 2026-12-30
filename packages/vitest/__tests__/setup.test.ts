@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: BSD-3-Clause
  * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
  */
-import { afterEach as vitestAfterEach, beforeEach as vitestBeforeEach } from 'vitest';
-import type { RunnerTaskResult } from 'vitest';
+import { afterEach as vitestAfterEach, beforeEach as vitestBeforeEach, expect as vitestExpect } from 'vitest';
+import type { Assertion, RunnerTaskResult } from 'vitest';
 import { getOriginalDocumentBodyHtml, setOriginalDocumentBodyHtml } from '@sa11y/matcher';
-import { setup } from '../src/setup';
+import { toBeAccessible } from '../src/matcher';
+import { registerSa11yMatcher, setup } from '../src/setup';
 
 const mockTestState = { testPath: 'foo.test.ts', currentTestName: 'foo' };
 
@@ -17,6 +18,12 @@ jest.mock('vitest', () => ({
     afterEach: jest.fn(),
     expect: { extend: jest.fn(), getState: () => mockTestState },
 }));
+
+it('registers the typed accessibility matcher on Vitest expect', () => {
+    const matcherName: keyof Assertion<HTMLElement> = 'toBeAccessible';
+    registerSa11yMatcher();
+    expect(vitestExpect.extend).toHaveBeenCalledWith({ [matcherName]: toBeAccessible });
+});
 
 // The current Vitest test, given to the hooks in the test context
 const mockTest: { result?: Partial<RunnerTaskResult> } = {};

@@ -5,9 +5,14 @@
  * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
  */
 import { A11yCheckableContext } from '@sa11y/assert';
-import { A11yConfig } from '@sa11y/common';
 import { defaultRuleset } from '@sa11y/preset-rules';
 import { fakeTimerErrMsg, runA11yCheck, formatOptions } from '@sa11y/matcher';
+
+declare module 'vitest' {
+    interface Matchers {
+        toBeAccessible(config?: typeof defaultRuleset): Promise<void>;
+    }
+}
 
 export function isTestUsingFakeTimer(): boolean {
     if (typeof setTimeout === 'undefined') {
@@ -20,7 +25,7 @@ export function isTestUsingFakeTimer(): boolean {
 
 export async function toBeAccessible(
     received: A11yCheckableContext = document,
-    config: A11yConfig = defaultRuleset
+    config: typeof defaultRuleset = defaultRuleset
 ): Promise<{ pass: boolean; message: () => string }> {
     if (isTestUsingFakeTimer()) throw new Error(fakeTimerErrMsg);
 
